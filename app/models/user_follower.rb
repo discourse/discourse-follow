@@ -17,8 +17,12 @@ class UserFollower < ActiveRecord::Base
         .where(action_code: nil)
         .order(created_at: :desc)
 
+    guardian = Guardian.new(current_user)
+
     results = filter_opted_out_users(results)
-    results = Guardian.new(current_user).filter_allowed_categories(results)
+    results = filter_shared_drafts(results, guardian)
+    results = guardian.filter_allowed_categories(results)
+    results = guardian.filter_hidden_posts(results)
     results = results.limit(limit) if limit
     results = results.where("posts.created_at < ?", created_before) if created_before
     results = results.where("posts.created_at > ?", created_after) if created_after
@@ -44,6 +48,12 @@ class UserFollower < ActiveRecord::Base
     results = results.where("topics.created_at > ?", created_after) if created_after
 
     results
+  end
+
+  def self.filter_shared_drafts(relation, guardian)
+    return relation if guardian.can_see_shared_draft?
+
+    relation.where.not(topic_id: SharedDraft.select(:topic_id))
   end
 
   def self.filter_opted_out_users(relation)
@@ -78,11 +88,11 @@ end
 # Table name: user_followers
 #
 #  id          :bigint           not null, primary key
-#  user_id     :bigint           not null
-#  follower_id :bigint           not null
 #  level       :integer          not null
 #  created_at  :datetime         not null
 #  updated_at  :datetime         not null
+#  follower_id :bigint           not null
+#  user_id     :bigint           not null
 #
 # Indexes
 #

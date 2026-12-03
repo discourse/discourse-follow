@@ -1,10 +1,9 @@
 # frozen_string_literal: true
 
-require "rails_helper"
-
 describe Follow::FollowController do
   fab!(:user1, :user)
   fab!(:user2, :user)
+  fab!(:admin)
   fab!(:tl4) { Fabricate(:user, trust_level: TrustLevel[4]) }
   fab!(:tl3) { Fabricate(:user, trust_level: TrustLevel[3]) }
   fab!(:tl2) { Fabricate(:user, trust_level: TrustLevel[2]) }
@@ -14,6 +13,7 @@ describe Follow::FollowController do
   def expect_not_allowed(user, type)
     get "/u/#{user.username}/follow/#{type}.json"
     expect(response.status).to eq(403)
+    expect(response.parsed_body["errors"]).to be_present
   end
 
   def expect_allowed(user, type)
@@ -57,11 +57,39 @@ describe Follow::FollowController do
 
       context "when follow_#{type}_visible setting is set to everyone" do
         before do
+          SiteSetting.hide_new_user_profiles = false
           SiteSetting.public_send("follow_#{type}_visible=", FollowPagesVisibility::EVERYONE)
         end
 
         it "anon users can see pages of normal users" do
           expect_allowed(user1, type)
+        end
+
+        it "blocks anon users when core hides profiles from the public" do
+          SiteSetting.hide_user_profiles_from_public = true
+          expect_not_allowed(user1, type)
+        end
+
+        context "when the target user has hidden their profile" do
+          before do
+            SiteSetting.allow_users_to_hide_profile = true
+            user1.user_option.update!(hide_profile: true)
+          end
+
+          it "blocks other logged-in users" do
+            sign_in(user2)
+            expect_not_allowed(user1, type)
+          end
+
+          it "still allows the user to see their own page" do
+            sign_in(user1)
+            expect_allowed(user1, type)
+          end
+
+          it "still allows staff" do
+            sign_in(admin)
+            expect_allowed(user1, type)
+          end
         end
       end
 
@@ -131,6 +159,35 @@ describe Follow::FollowController do
       )
       expect(user2.reload.followers.count).to eq(0)
     end
+
+    it "responds with 403 when trying to follow a suspended user" do
+      user2.update!(suspended_till: 10.hours.from_now)
+      sign_in(user1)
+
+      put "/follow/#{user2.username}.json"
+
+      expect(response.status).to eq(403)
+      expect(user2.reload.followers.count).to eq(0)
+    end
+
+    it "responds with 403 when trying to follow a staged user" do
+      user2.update!(staged: true)
+      sign_in(user1)
+
+      put "/follow/#{user2.username}.json"
+
+      expect(response.status).to eq(403)
+      expect(user2.reload.followers.count).to eq(0)
+    end
+
+    it "responds with 403 when trying to follow yourself" do
+      sign_in(user1)
+
+      put "/follow/#{user1.username}.json"
+
+      expect(response.status).to eq(403)
+      expect(user1.reload.followers.count).to eq(0)
+    end
   end
 
   describe "#unfollow" do
@@ -144,6 +201,15 @@ describe Follow::FollowController do
       delete "/follow/#{user2.username}.json"
       expect(user1.reload.following.count).to eq(0)
       expect(user2.reload.following.count).to eq(1)
+    end
+
+    it "allows unfollowing a suspended user" do
+      sign_in(user1)
+      user2.update!(suspended_till: 10.hours.from_now)
+
+      delete "/follow/#{user2.username}.json"
+      expect(response.status).to eq(200)
+      expect(user1.reload.following.count).to eq(0)
     end
 
     it "responds with 404 if user does not exist" do
@@ -202,6 +268,56 @@ describe Follow::FollowController do
       get "/follow/posts/#{user1.username}.json"
       expect(response.status).to eq(200)
       expect(response_topic_ids(response)).to eq([post_1, post_2, post_3, post_4, post_5].map(&:id))
+    end
+
+    it "omits hidden posts from followed users", :aggregate_failures do
+      hidden_post =
+        Fabricate(
+          :post,
+          user: user2,
+          raw: "private hidden follow post",
+          hidden: true,
+          created_at: 1.hour.ago,
+        )
+
+      sign_in(user1)
+      get "/follow/posts/#{user1.username}.json"
+
+      expect(response.status).to eq(200)
+      expect(response_topic_ids(response)).to eq([post_1, post_2, post_3, post_4, post_5].map(&:id))
+      expect(response.body).not_to include(hidden_post.raw)
+    end
+
+    it "omits shared draft posts when the viewer cannot see shared drafts", :aggregate_failures do
+      shared_drafts_category = Fabricate(:category)
+      destination_category = Fabricate(:category)
+      shared_draft_topic =
+        Fabricate(
+          :topic,
+          user: user2,
+          category: shared_drafts_category,
+          title: "Private shared draft follow topic",
+        )
+      Fabricate(:shared_draft, topic: shared_draft_topic, category: destination_category)
+      shared_draft_post =
+        Fabricate(
+          :post,
+          user: user2,
+          topic: shared_draft_topic,
+          raw: "private shared draft follow post",
+          created_at: 1.hour.ago,
+        )
+
+      SiteSetting.shared_drafts_category = shared_drafts_category.id
+      SiteSetting.shared_drafts_allowed_groups = Group::AUTO_GROUPS[:admins]
+
+      sign_in(user1)
+      get "/follow/posts/#{user1.username}.json"
+
+      expect(response.status).to eq(200)
+      expect(response_topic_ids(response)).to eq([post_1, post_2, post_3, post_4, post_5].map(&:id))
+      expect(response.body).not_to include(shared_draft_topic.title)
+      expect(response.body).not_to include(shared_draft_post.raw)
     end
 
     it "indicates in the response whether or not there are more posts" do

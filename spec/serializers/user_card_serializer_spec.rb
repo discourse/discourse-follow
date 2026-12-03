@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-require "rails_helper"
-
 describe UserCardSerializer do
   fab!(:follower, :user)
   fab!(:followed, :user)
@@ -19,6 +17,7 @@ describe UserCardSerializer do
     before do
       SiteSetting.discourse_follow_enabled = true
       SiteSetting.follow_show_statistics_on_profile = true
+      SiteSetting.hide_new_user_profiles = false
       SiteSetting.follow_followers_visible = FollowPagesVisibility::EVERYONE
       SiteSetting.follow_following_visible = FollowPagesVisibility::EVERYONE
     end
@@ -121,6 +120,39 @@ describe UserCardSerializer do
       expect(get_serializer(followed, current_user: follower)[:can_follow]).to eq(false)
       expect(get_serializer(followed, current_user: Fabricate(:user))[:can_follow]).to eq(false)
       expect(get_serializer(followed, current_user: nil)[:can_follow]).to eq(false)
+    end
+
+    it "can_follow is false for suspended users" do
+      followed.update!(suspended_till: 10.hours.from_now)
+      expect(get_serializer(followed, current_user: Fabricate(:user))[:can_follow]).to eq(false)
+    end
+
+    it "can_follow is false for staged users" do
+      followed.update!(staged: true)
+      expect(get_serializer(followed, current_user: Fabricate(:user))[:can_follow]).to eq(false)
+    end
+
+    it "can_follow is false for bot users" do
+      expect(
+        get_serializer(Discourse.system_user, current_user: Fabricate(:user))[:can_follow],
+      ).to eq(false)
+    end
+
+    it "can_follow is false for yourself" do
+      expect(get_serializer(followed, current_user: followed)[:can_follow]).to eq(false)
+    end
+  end
+
+  context "when several users are serialized at once without preloaded follow data" do
+    it "can_follow and is_followed are false" do
+      serialized =
+        ActiveModel::ArraySerializer.new(
+          [followed],
+          each_serializer: UserCardSerializer,
+          scope: follower.guardian,
+        ).as_json
+
+      expect(serialized.first).to include(can_follow: false, is_followed: false)
     end
   end
 end
