@@ -5,6 +5,7 @@ import { tagName } from "@ember-decorators/component";
 import DButton from "discourse/components/d-button";
 import { ajax } from "discourse/lib/ajax";
 import { popupAjaxError } from "discourse/lib/ajax-error";
+import { i18n } from "discourse-i18n";
 
 @tagName("")
 export default class FollowButton extends Component {
@@ -22,6 +23,11 @@ export default class FollowButton extends Component {
     } else {
       return "follow.follow_button_label";
     }
+  }
+
+  @computed("labelKey", "user.username")
+  get label() {
+    return i18n(this.labelKey, { username: this.user.username });
   }
 
   @computed("user.is_followed")
@@ -50,11 +56,12 @@ export default class FollowButton extends Component {
   <template>
     {{#if this.showButton}}
       <DButton
-        @label={{this.labelKey}}
-        @icon={{this.icon}}
-        @disabled={{this.loading}}
-        @action={{this.toggleFollow}}
         class="btn-default"
+        @action={{this.toggleFollow}}
+        @disabled={{this.loading}}
+        @icon={{this.icon}}
+        @translatedAriaLabel={{this.label}}
+        @translatedTitle={{this.label}}
       />
     {{/if}}
   </template>

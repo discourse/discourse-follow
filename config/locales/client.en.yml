@@ -51,5 +51,5 @@ en:
         trust_level_1: "Trust Level 1"
         trust_level_0: "Trust Level 0"
         everyone: "Everyone"
-      follow_button_label: "Follow"
-      unfollow_button_label: "Unfollow"
+      follow_button_label: "Follow %{username}"
+      unfollow_button_label: "Unfollow %{username}"
