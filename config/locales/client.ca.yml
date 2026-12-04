@@ -51,5 +51,3 @@ ca:
         trust_level_1: "Nivell de confiança 1"
         trust_level_0: "Nivell de confiança 0"
         everyone: "Tothom"
-      follow_button_label: "Seguir"
-      unfollow_button_label: "Deixar de seguir"

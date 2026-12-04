@@ -57,5 +57,3 @@ ar:
         trust_level_1: "مستوى الثقة 1"
         trust_level_0: "مستوى الثقة 0"
         everyone: "الجميع"
-      follow_button_label: "متابعة"
-      unfollow_button_label: "إلغاء المتابعة"

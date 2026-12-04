@@ -57,5 +57,3 @@ fi:
         trust_level_1: "Luottamustaso 1"
         trust_level_0: "Luottamustaso 0"
         everyone: "Kaikki"
-      follow_button_label: "Seuraa"
-      unfollow_button_label: "Lopeta seuraaminen"

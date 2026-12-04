@@ -46,5 +46,3 @@ ko:
         trust_level_1: "회원등급 1"
         trust_level_0: "회원등급 0"
         everyone: "모든 사람"
-      follow_button_label: "팔로우"
-      unfollow_button_label: "언팔로우"

@@ -57,5 +57,3 @@ tr_TR:
         trust_level_1: "Güven Seviyesi 1"
         trust_level_0: "Güven Seviyesi 0"
         everyone: "Herkes"
-      follow_button_label: "Takip et"
-      unfollow_button_label: "Takibi bırak"
