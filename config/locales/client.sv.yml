@@ -52,5 +52,3 @@ sv:
         trust_level_1: "Förtroendenivå 1"
         trust_level_0: "Förtroendenivå 0"
         everyone: "Alla"
-      follow_button_label: "Följ"
-      unfollow_button_label: "Sluta följa"

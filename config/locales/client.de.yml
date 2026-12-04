@@ -57,5 +57,3 @@ de:
         trust_level_1: "Vertrauensstufe 1"
         trust_level_0: "Vertrauensstufe 0"
         everyone: "Jeder"
-      follow_button_label: "Folgen"
-      unfollow_button_label: "Entfolgen"

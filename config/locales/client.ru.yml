@@ -57,5 +57,3 @@ ru:
         trust_level_1: "Уровень доверия 1"
         trust_level_0: "Уровень доверия 0"
         everyone: "Все"
-      follow_button_label: "Подписаться"
-      unfollow_button_label: "Отписаться"

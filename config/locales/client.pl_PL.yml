@@ -52,5 +52,3 @@ pl_PL:
         trust_level_1: "Poziom zaufania 1"
         trust_level_0: "Poziom zaufania 0"
         everyone: "Wszyscy"
-      follow_button_label: "Obserwuj"
-      unfollow_button_label: "Przestań obserwować"

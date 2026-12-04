@@ -57,5 +57,3 @@ nl:
         trust_level_1: "Vertrouwensniveau 1"
         trust_level_0: "Vertrouwensniveau 0"
         everyone: "Iedereen"
-      follow_button_label: "Volgen"
-      unfollow_button_label: "Ontvolgen"

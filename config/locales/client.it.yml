@@ -57,5 +57,3 @@ it:
         trust_level_1: "Livello di attendibilità 1"
         trust_level_0: "Livello di attendibilità 0"
         everyone: "Chiunque"
-      follow_button_label: "Segui"
-      unfollow_button_label: "Smetti di seguire"

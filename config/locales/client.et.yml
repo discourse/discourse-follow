@@ -57,5 +57,3 @@ et:
         trust_level_1: "Usaldustase 1"
         trust_level_0: "Usaldustase 0"
         everyone: "Kõik"
-      follow_button_label: "Jälgi"
-      unfollow_button_label: "Lõpeta jälgimine"

@@ -57,5 +57,3 @@ pt:
         trust_level_1: "Nível de Confiança 1"
         trust_level_0: "Nível de Confiança 0"
         everyone: "Todos"
-      follow_button_label: "Seguir"
-      unfollow_button_label: "Cancelar Seguir"

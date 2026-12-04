@@ -57,5 +57,3 @@ zh_CN:
         trust_level_1: "信任级别 1"
         trust_level_0: "信任级别 0"
         everyone: "所有人"
-      follow_button_label: "关注"
-      unfollow_button_label: "取消关注"
