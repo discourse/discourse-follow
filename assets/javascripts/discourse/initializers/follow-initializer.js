@@ -1,11 +1,36 @@
 import { withPluginApi } from "discourse/lib/plugin-api";
 import { userPath } from "discourse/lib/url";
-import { i18n } from "discourse-i18n";
+import I18n, { i18n } from "discourse-i18n";
 
 export default {
   name: "follow-plugin-initializer",
   initialize(/*container*/) {
     withPluginApi((api) => {
+      api.registerValueTransformer(
+        "user-profile-sidebar-stats",
+        ({ value, context: { user } }) => {
+          if (
+            !api.container.lookup("service:site-settings")
+              .follow_show_statistics_on_profile
+          ) {
+            return value;
+          }
+
+          const stats = [
+            ["following", user.total_following],
+            ["followers", user.total_followers],
+          ]
+            .filter(([, total]) => total)
+            .map(([key, total]) => ({
+              key,
+              label: i18n(`user.${key}.label`),
+              value: I18n.toNumber(total, { precision: 0 }),
+            }));
+
+          return [...value, ...stats];
+        }
+      );
+
       const currentUser = api.getCurrentUser();
       if (!currentUser) {
         return;
