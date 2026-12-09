@@ -7,7 +7,10 @@ import FollowStatistic from "../../components/follow-statistic";
 @classNames("user-profile-secondary-outlet", "follow-statistics-user")
 export default class FollowStatisticsUser extends Component {
   static shouldRender(_, context) {
-    return context.siteSettings.follow_show_statistics_on_profile;
+    return (
+      context.siteSettings.follow_show_statistics_on_profile &&
+      !context.siteSettings.user_profile_redesign
+    );
   }
 
   <template>
