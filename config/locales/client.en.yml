@@ -25,6 +25,7 @@ en:
       following:
         feed_link: "Follow feed"
         label: "Following"
+        profile_stat: "Following %{formatted_number}"
         none: "You're not following anyone yet."
         none_other: "%{username} is not following anyone yet."
       followers:

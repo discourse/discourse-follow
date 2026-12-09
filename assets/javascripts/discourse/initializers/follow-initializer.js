@@ -7,7 +7,7 @@ export default {
   initialize(/*container*/) {
     withPluginApi((api) => {
       api.registerValueTransformer(
-        "user-profile-sidebar-stats",
+        "user-profile-stats",
         ({ value, context: { user } }) => {
           if (
             !api.container.lookup("service:site-settings")
@@ -16,18 +16,27 @@ export default {
             return value;
           }
 
-          const stats = [
-            ["following", user.total_following],
-            ["followers", user.total_followers],
-          ]
-            .filter(([, total]) => total)
-            .map(([key, total]) => ({
-              key,
-              label: i18n(`user.${key}.label`),
-              value: I18n.toNumber(total, { precision: 0 }),
-            }));
+          const followers = user.total_followers || 0;
+          const following = user.total_following || 0;
 
-          return [...value, ...stats];
+          if (!followers && !following) {
+            return value;
+          }
+
+          return [
+            ...value,
+            {
+              key: "followers",
+              icon: "users",
+              label: i18n("user.followers.label"),
+              value: I18n.toNumber(followers, { precision: 0 }),
+              help:
+                following &&
+                i18n("user.following.profile_stat", {
+                  formatted_number: I18n.toNumber(following, { precision: 0 }),
+                }),
+            },
+          ];
         }
       );
 
