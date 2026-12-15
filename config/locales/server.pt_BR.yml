@@ -25,5 +25,7 @@ pt_BR:
     user_cannot_follow_themself: "O(a) usuário(a) não pode seguir a si"
     invalid_notification_level: "Nível de notificação inválido %{level}"
     user_cannot_follow_bot: "Não é possível seguir um(a) usuário(a) robô."
+    user_cannot_follow_suspended: "Não é possível seguir um(a) usuário(a) suspenso(a)."
+    user_cannot_follow_staged: "Não é possível seguir um(a) usuário(a) encenado(a)."
     invalid_created_before_date: "Data inválida recebida para o parâmetro \"created_before\": %{value}"
     user_does_not_allow_follow: "%{username} não permite ser seguido(a)"

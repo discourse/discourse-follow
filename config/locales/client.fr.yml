@@ -31,6 +31,7 @@ fr:
       following:
         feed_link: "Flux de suivi"
         label: "Personnes suivies"
+        profile_stat: "Abonnements : %{formatted_number}"
         none: "Vous ne suivez encore personne."
         none_other: "%{username} ne suit encore personne."
       followers:
@@ -57,3 +58,5 @@ fr:
         trust_level_1: "Niveau de confiance 1"
         trust_level_0: "Niveau de confiance 0"
         everyone: "Tout le monde"
+      follow_button_label: "Suivre %{username}"
+      unfollow_button_label: "Ne plus suivre %{username}"

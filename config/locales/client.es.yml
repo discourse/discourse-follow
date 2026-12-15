@@ -31,6 +31,7 @@ es:
       following:
         feed_link: "Feed de seguimiento"
         label: "Siguiendo"
+        profile_stat: "Siguiendo: %{formatted_number}"
         none: "Aún no sigues a nadie."
         none_other: "%{username} aún no sigue a nadie."
       followers:
@@ -57,3 +58,5 @@ es:
         trust_level_1: "Nivel de confianza 1"
         trust_level_0: "Nivel de confianza 0"
         everyone: "Todos"
+      follow_button_label: "Seguir a %{username}"
+      unfollow_button_label: "Dejar de seguir a %{username}"

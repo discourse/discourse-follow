@@ -25,6 +25,7 @@ ru:
     user_cannot_follow_themself: "Подписываться на себя нельзя"
     invalid_notification_level: "Неверный уровень уведомлений %{level}"
     user_cannot_follow_bot: "Подписаться на бота нельзя."
+    user_cannot_follow_suspended: "Подписаться на заблокированного пользователя нельзя."
     user_cannot_follow_staged: "Подписаться на сымитированного пользователя нельзя."
     invalid_created_before_date: "Получена неверная дата для параметра `created_before`: %{value}"
     user_does_not_allow_follow: "%{username} запрещает подписываться на себя."
