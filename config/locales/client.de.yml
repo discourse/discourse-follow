@@ -31,6 +31,7 @@ de:
       following:
         feed_link: "Folgen-Feed"
         label: "Folge ich"
+        profile_stat: "Folgt: %{formatted_number}"
         none: "Du folgst noch niemandem."
         none_other: "%{username} folgt noch niemandem."
       followers:
@@ -57,3 +58,5 @@ de:
         trust_level_1: "Vertrauensstufe 1"
         trust_level_0: "Vertrauensstufe 0"
         everyone: "Jeder"
+      follow_button_label: "%{username} folgen"
+      unfollow_button_label: "%{username} entfolgen"
