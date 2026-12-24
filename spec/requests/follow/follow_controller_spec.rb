@@ -34,95 +34,101 @@ describe Follow::FollowController do
     response.parsed_body["posts"].map { |t| t["id"] }
   end
 
-  %w[followers following].each do |type|
-    describe "#list_#{type}" do
+  shared_examples "a follow list" do |type|
+    before do
+      ::Follow::Updater.new(user1, user2).watch_follow
+      ::Follow::Updater.new(user2, user1).watch_follow
+    end
+
+    context "when follow_#{type}_visible setting is set to no-one" do
+      before { SiteSetting.public_send("follow_#{type}_visible=", FollowPagesVisibility::NO_ONE) }
+
+      it "tl4 users cannot see other users pages" do
+        sign_in(tl4)
+        expect_not_allowed(user1, type)
+      end
+
+      it "tl4 users cannot see their pages" do
+        sign_in(tl4)
+        expect_not_allowed(tl4, type)
+      end
+    end
+
+    context "when follow_#{type}_visible setting is set to everyone" do
       before do
-        ::Follow::Updater.new(user1, user2).watch_follow
-        ::Follow::Updater.new(user2, user1).watch_follow
+        SiteSetting.hide_new_user_profiles = false
+        SiteSetting.public_send("follow_#{type}_visible=", FollowPagesVisibility::EVERYONE)
       end
 
-      context "when follow_#{type}_visible setting is set to no-one" do
-        before { SiteSetting.public_send("follow_#{type}_visible=", FollowPagesVisibility::NO_ONE) }
-
-        it "tl4 users cannot see other users pages" do
-          sign_in(tl4)
-          expect_not_allowed(user1, type)
-        end
-
-        it "tl4 users cannot see their pages" do
-          sign_in(tl4)
-          expect_not_allowed(tl4, type)
-        end
+      it "anon users can see pages of normal users" do
+        expect_allowed(user1, type)
       end
 
-      context "when follow_#{type}_visible setting is set to everyone" do
+      it "blocks anon users when core hides profiles from the public" do
+        SiteSetting.hide_user_profiles_from_public = true
+        expect_not_allowed(user1, type)
+      end
+
+      context "when the target user has hidden their profile" do
         before do
-          SiteSetting.hide_new_user_profiles = false
-          SiteSetting.public_send("follow_#{type}_visible=", FollowPagesVisibility::EVERYONE)
+          SiteSetting.allow_users_to_hide_profile = true
+          user1.user_option.update!(hide_profile: true)
         end
 
-        it "anon users can see pages of normal users" do
-          expect_allowed(user1, type)
-        end
-
-        it "blocks anon users when core hides profiles from the public" do
-          SiteSetting.hide_user_profiles_from_public = true
+        it "blocks other logged-in users" do
+          sign_in(user2)
           expect_not_allowed(user1, type)
         end
 
-        context "when the target user has hidden their profile" do
-          before do
-            SiteSetting.allow_users_to_hide_profile = true
-            user1.user_option.update!(hide_profile: true)
-          end
-
-          it "blocks other logged-in users" do
-            sign_in(user2)
-            expect_not_allowed(user1, type)
-          end
-
-          it "still allows the user to see their own page" do
-            sign_in(user1)
-            expect_allowed(user1, type)
-          end
-
-          it "still allows staff" do
-            sign_in(admin)
-            expect_allowed(user1, type)
-          end
-        end
-      end
-
-      context "when follow_#{type}_visible setting is set to a specific trust level group" do
-        before do
-          SiteSetting.public_send("follow_#{type}_visible=", "trust_level_3")
-          Group.refresh_automatic_groups!
-        end
-
-        it "anon users cannot see pages of normal users" do
-          expect_not_allowed(user1, type)
-        end
-
-        it "users with enough trust level can see pages of other users" do
-          sign_in(tl4)
-          expect_allowed(user1, type)
-          sign_in(tl3)
-          expect_allowed(user1, type)
-        end
-
-        it "users without enough trust level cannot see pages of other users" do
-          sign_in(tl2)
-          expect_not_allowed(user1, type)
-        end
-
-        it "users can still see their own pages" do
+        it "still allows the user to see their own page" do
           sign_in(user1)
           expect_allowed(user1, type)
-          sign_in(user2)
-          expect_allowed(user2, type)
+        end
+
+        it "still allows staff" do
+          sign_in(admin)
+          expect_allowed(user1, type)
         end
       end
     end
+
+    context "when follow_#{type}_visible setting is set to a specific trust level group" do
+      before do
+        SiteSetting.public_send("follow_#{type}_visible=", "trust_level_3")
+        Group.refresh_automatic_groups!
+      end
+
+      it "anon users cannot see pages of normal users" do
+        expect_not_allowed(user1, type)
+      end
+
+      it "users with enough trust level can see pages of other users" do
+        sign_in(tl4)
+        expect_allowed(user1, type)
+        sign_in(tl3)
+        expect_allowed(user1, type)
+      end
+
+      it "users without enough trust level cannot see pages of other users" do
+        sign_in(tl2)
+        expect_not_allowed(user1, type)
+      end
+
+      it "users can still see their own pages" do
+        sign_in(user1)
+        expect_allowed(user1, type)
+        sign_in(user2)
+        expect_allowed(user2, type)
+      end
+    end
+  end
+
+  describe "#list_followers" do
+    include_examples "a follow list", "followers"
+  end
+
+  describe "#list_following" do
+    include_examples "a follow list", "following"
   end
 
   describe "#follow" do
@@ -424,7 +430,7 @@ describe Follow::FollowController do
       expect(topic_ids_from_api).to match_array(topic_ids_from_filter)
     end
 
-    it "should not allow users to see other users follow posts feed" do
+    it "does not allow users to see other users follow posts feed" do
       sign_in(user2)
       get "/follow/posts/#{user1.username}.json"
       expect(response.status).to eq(403)

@@ -18,7 +18,7 @@ RSpec.describe "Follow user pages" do
 
   before { sign_in(user1) }
 
-  it "should allow user to navigate to the follow user profile pages" do
+  it "allows user to navigate to the follow user profile pages" do
     follow_page = PageObjects::Pages::Follow.new(user1)
     follow_page.visit
 

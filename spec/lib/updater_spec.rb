@@ -58,7 +58,7 @@ describe ::Follow::Updater do
     end
   end
 
-  it "works" do
+  it "creates a watching relation between the two users" do
     new_updater(user1, user2).watch_follow
     expect(user1.following.pluck(:id)).to contain_exactly(user2.id)
     expect(user2.followers.pluck(:id)).to contain_exactly(user1.id)
