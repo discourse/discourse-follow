@@ -151,8 +151,7 @@ describe UserFollower do
           post_type: Post.types[:small_action],
           action_code: "closed.enabled",
         )
-      post3 =
-        Fabricate(:post, user: followed, post_type: Post.types[:whisper], action_code: "assigned")
+      post3 = Fabricate(:whisper, user: followed, action_code: "assigned")
 
       follower.update!(admin: true)
       posts = UserFollower.posts_for(follower, current_user: follower)
