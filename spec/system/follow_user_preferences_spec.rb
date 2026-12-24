@@ -8,7 +8,7 @@ RSpec.describe "Follow user preferences" do
     sign_in(user)
   end
 
-  it "should allow user to modify preferences" do
+  it "allows user to modify preferences" do
     visit("/u/#{user.username}/preferences/notifications")
 
     expect(user.custom_fields["allow_people_to_follow_me"]).to eq(nil)
